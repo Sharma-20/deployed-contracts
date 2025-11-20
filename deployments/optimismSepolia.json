@@ -1,0 +1,10 @@
+{
+  "timestamp": "2025-11-20T10:35:59.993Z",
+  "network": "optimismSepolia",
+  "contracts": {
+    "KalpRelayer": "0x7d7Ef84ed6cAE00554607ae119B8FB7F286EC342",
+    "CounterERC2771": "0xf62BD2c0aa5c7858b55B93C493d36BD371A51bd6",
+    "ERC20Facilitator": "0x1ad8c3B424fC925D75CCFE8dA049A4c245bFa913",
+    "MyToken": "0xdE987Ff60A72D14E3c2CDb6975c8c60c3D299da2"
+  }
+}

@@ -15,6 +15,7 @@ module.exports = {
   },
   networks: {
     hardhat: {},
+  
     bscTestnet: {
       url: "https://data-seed-prebsc-1-s1.binance.org:8545",
       chainId: 97,
@@ -26,12 +27,12 @@ module.exports = {
       accounts: sharedAccounts
     },
     zkSyncSepolia: {
-      url: "https://sepolia.rpc.zksync.io",
+      url: "https://sepolia.era.zksync.dev",
       chainId: 300,
       accounts: sharedAccounts
     },
     mantleSepolia: {
-      url: "https://rpc.testnet.mantle.xyz",
+      url: "https://rpc.sepolia.mantle.xyz",
       chainId: 5003,
       accounts: sharedAccounts
     },
@@ -40,19 +41,9 @@ module.exports = {
       chainId: 168587773,
       accounts: sharedAccounts
     },
-    celoAlfajores: {
-      url: "https://alfajores-forno.celo-testnet.org",
-      chainId: 44787,
-      accounts: sharedAccounts
-    },
-    palmTestnet: {
-      url: "https://palm-testnet.public.blastapi.io",
-      chainId: 11297108099,
-      accounts: sharedAccounts
-    },
-    lineaSepolia: {
-      url: "https://rpc.sepolia.linea.build",
-      chainId: 59141,
+    celoSepolia: {
+      url: "https://rpc.ankr.com/celo_sepolia",
+      chainId: 11142220,
       accounts: sharedAccounts
     },
     optimismSepolia: {
@@ -80,13 +71,13 @@ module.exports = {
       chainId: 11155111,
       accounts: sharedAccounts
     },
-    tron: {
-      url: "https://tron-rpc.publicnode.com",
-      chainId: 728126428,
-      accounts: sharedAccounts,
-      httpHeaders: {},
-      timeout: 60000
-    },
+    // tron: {
+    //   url: "https://tron-rpc.publicnode.com",
+    //   chainId: 728126428,
+    //   accounts: sharedAccounts,
+    //   httpHeaders: {},
+    //   timeout: 60000
+    // },
     tronNile: {
       url: "https://nile.trongrid.io/jsonrpc",
       chainId: 3448148188,

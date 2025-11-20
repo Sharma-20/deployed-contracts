@@ -1,10 +1,10 @@
 {
-  "timestamp": "2025-11-12T13:33:06.249Z",
+  "timestamp": "2025-11-20T10:39:45.746Z",
   "network": "nile",
   "contracts": {
-    "KalpRelayer": "41b362355471e50b3b0031ae5ed56e9569bee4bb9b",
-    "CounterERC2771": "41be0ccf311fb404ecfa74030c623d5c247fc59ec8",
-    "ERC20Facilitator": "412a9f38c03a6958ae9dc9a5f3836270c1baf50cbb",
-    "MyToken": "415f7501aea7b326b91d81caf91e04f3cfdfe76f9b"
+    "KalpRelayer": "41466b1a2aa86416523cbc15390edaa166ee1be130",
+    "CounterERC2771": "41dd8ad74415631af192d52c3bcb3f2fc1fd520069",
+    "ERC20Facilitator": "41dae3a44f0285fd91ccbcbc5ab08e53928e1a33b4",
+    "MyToken": "41af98c90d57e6446ce010f08a5c548ee87ba564e1"
   }
 }

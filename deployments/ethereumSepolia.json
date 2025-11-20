@@ -1,10 +1,10 @@
 {
-  "timestamp": "2025-11-12T09:56:52.318Z",
+  "timestamp": "2025-11-20T10:34:38.032Z",
   "network": "ethereumSepolia",
   "contracts": {
-    "KalpRelayer": "0x7d7Ef84ed6cAE00554607ae119B8FB7F286EC342",
-    "CounterERC2771": "0xf62BD2c0aa5c7858b55B93C493d36BD371A51bd6",
-    "ERC20Facilitator": "0x1ad8c3B424fC925D75CCFE8dA049A4c245bFa913",
-    "MyToken": "0xdE987Ff60A72D14E3c2CDb6975c8c60c3D299da2"
+    "KalpRelayer": "0xfC9aa13f0f1c436E20e0d970Ed076A054C563699",
+    "CounterERC2771": "0x15CeE1b5Eb18e5FC8884862D66812B1BfB7D0e6c",
+    "ERC20Facilitator": "0xC9404AfEB8b6A7D4b1d44C01eEC86f068D534248",
+    "MyToken": "0x4D17116CF11cd4B8964280a1b178C2D9a2A0C51C"
   }
 }
