@@ -1,0 +1,10 @@
+{
+  "timestamp": "2025-11-12T11:31:09.413Z",
+  "network": "polygonAmoy",
+  "contracts": {
+    "KalpRelayer": "0x4D1818Dc814f03eacDa8D5398664207dD0AcFca4",
+    "CounterERC2771": "0xe701f37c337d51c6812e7F8DDA053eD3D6CDbB1b",
+    "ERC20Facilitator": "0x477480FfB899ffc5Fd60d7d97701cd8409BF22eA",
+    "MyToken": "0xe6ea9bf6019e3d91e915C58678b8A9Aa754EB0f2"
+  }
+}

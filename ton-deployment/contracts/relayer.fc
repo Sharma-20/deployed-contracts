@@ -1,0 +1,140 @@
+#include "imports/stdlib.fc";
+
+// KalpRelayer Contract for TON
+// Handles meta-transactions and relay execution
+
+// Storage layout:
+// owner: MsgAddress
+// authorized_relayers: HashmapE(256, int) - 1 if authorized, 0 if not
+// trusted_forwarder: MsgAddress
+
+// Opcodes
+(int) op_execute_relay() asm "0x87654321 PUSHINT";
+(int) op_add_relayer() asm "0x11111111 PUSHINT";
+(int) op_remove_relayer() asm "0x22222222 PUSHINT";
+
+// Get owner
+(int) get_owner() method_id {
+    slice ds = get_data().begin_parse();
+    int owner = ds~load_msg_addr();
+    ds.end_parse();
+    return owner;
+}
+
+// Check if relayer is authorized
+(int) is_authorized_relayer(int relayer) method_id {
+    slice ds = get_data().begin_parse();
+    int owner = ds~load_msg_addr();
+    cell relayer_dict_cell = ds~load_ref();
+    int trusted_forwarder = ds~load_msg_addr();
+    ds.end_parse();
+    
+    int authorized = 0;
+    if (~ relayer_dict_cell.is_null()) {
+        var dict = relayer_dict_cell.begin_parse().load_dict();
+        if (dict~udict_get?(256, relayer)) {
+            authorized = dict~udict_get?(256, relayer);
+        }
+    }
+    return authorized;
+}
+
+// Main receive function
+() recv_internal(int my_balance, int msg_value, cell in_msg_full, slice in_msg_body) impure {
+    if (msg_value == 0) {
+        return ();
+    }
+    
+    slice ds = get_data().begin_parse();
+    int owner = ds~load_msg_addr();
+    cell relayer_dict_cell = ds~load_ref();
+    int trusted_forwarder = ds~load_msg_addr();
+    ds.end_parse();
+    
+    slice cs = in_msg_full.begin_parse();
+    cs~load_ref();
+    cs~load_ref();
+    slice sender = cs~load_msg_addr();
+    cs.end_parse();
+    
+    int op = in_msg_body~load_int(32);
+    
+    if (op == op_add_relayer()) {
+        throw_unless(401, sender == owner); ;; Only owner can add
+        
+        int relayer = in_msg_body~load_msg_addr();
+        
+        var dict = null();
+        if (~ relayer_dict_cell.is_null()) {
+            dict = relayer_dict_cell.begin_parse().load_dict();
+        }
+        
+        dict~udict_set?(256, relayer, 1);
+        cell new_dict = dict.end_dict().end_cell();
+        
+        set_data(begin_cell()
+            .store_slice(owner)
+            .store_ref(new_dict)
+            .store_slice(trusted_forwarder)
+            .end_cell()
+        );
+    }
+    
+    if (op == op_remove_relayer()) {
+        throw_unless(401, sender == owner); ;; Only owner can remove
+        
+        int relayer = in_msg_body~load_msg_addr();
+        
+        var dict = null();
+        if (~ relayer_dict_cell.is_null()) {
+            dict = relayer_dict_cell.begin_parse().load_dict();
+        }
+        
+        dict~udict_set?(256, relayer, 0);
+        cell new_dict = dict.end_dict().end_cell();
+        
+        set_data(begin_cell()
+            .store_slice(owner)
+            .store_ref(new_dict)
+            .store_slice(trusted_forwarder)
+            .end_cell()
+        );
+    }
+    
+    if (op == op_execute_relay()) {
+        ;; Check if sender is authorized
+        int authorized = 0;
+        if (~ relayer_dict_cell.is_null()) {
+            var dict = relayer_dict_cell.begin_parse().load_dict();
+            if (dict~udict_get?(256, sender)) {
+                authorized = dict~udict_get?(256, sender);
+            }
+        }
+        throw_unless(403, authorized == 1);
+        
+        ;; Extract relay parameters from message body
+        int target = in_msg_body~load_msg_addr();
+        slice data = in_msg_body~load_ref();
+        int user = in_msg_body~load_msg_addr();
+        slice signature = in_msg_body~load_ref();
+        
+        ;; In production, verify signature here
+        ;; For now, we'll forward the message to target
+        
+        ;; Forward message to target contract
+        send_raw_message(
+            begin_cell()
+                .store_uint(0x18, 6)
+                .store_slice(target)
+                .store_coins(0)
+                .store_uint(0, 1 + 4 + 4 + 64 + 32 + 1 + 1)
+                .store_slice(data)
+                .end_cell(),
+            1
+        );
+    }
+}
+
+
+
+

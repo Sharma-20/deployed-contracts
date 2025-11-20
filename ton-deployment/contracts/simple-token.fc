@@ -1,0 +1,134 @@
+#include "imports/stdlib.fc";
+
+// Simple Token Contract for TON
+// Simplified version of MyToken - tracks balances per address
+
+// Storage layout:
+// owner: MsgAddress
+// balances: HashmapE(256, int) - maps address to balance
+// total_supply: int
+
+// Opcodes
+(int) op_mint() asm "0x11111111 PUSHINT";
+(int) op_transfer() asm "0x22222222 PUSHINT";
+(int) op_get_balance() asm "0x33333333 PUSHINT";
+
+// Get balance for address
+(int) get_balance(int address) method_id {
+    slice ds = get_data().begin_parse();
+    int owner = ds~load_msg_addr();
+    cell balances_cell = ds~load_ref();
+    int total_supply = ds~load_coins();
+    ds.end_parse();
+    
+    int balance = 0;
+    if (~ balances_cell.is_null()) {
+        var dict = balances_cell.begin_parse().load_dict();
+        if (dict~udict_get?(256, address)) {
+            balance = dict~udict_get?(256, address);
+        }
+    }
+    return balance;
+}
+
+// Get total supply
+(int) get_total_supply() method_id {
+    slice ds = get_data().begin_parse();
+    int owner = ds~load_msg_addr();
+    cell balances_cell = ds~load_ref();
+    int total_supply = ds~load_coins();
+    ds.end_parse();
+    return total_supply;
+}
+
+// Main receive function
+() recv_internal(int my_balance, int msg_value, cell in_msg_full, slice in_msg_body) impure {
+    if (msg_value == 0) {
+        return ();
+    }
+    
+    slice ds = get_data().begin_parse();
+    int owner = ds~load_msg_addr();
+    cell balances_cell = ds~load_ref();
+    int total_supply = ds~load_coins();
+    ds.end_parse();
+    
+    slice cs = in_msg_full.begin_parse();
+    cs~load_ref();
+    cs~load_ref();
+    slice sender = cs~load_msg_addr();
+    cs.end_parse();
+    
+    int op = in_msg_body~load_int(32);
+    
+    if (op == op_mint()) {
+        throw_unless(401, sender == owner); ;; Only owner can mint
+        
+        int to = in_msg_body~load_msg_addr();
+        int amount = in_msg_body~load_coins();
+        
+        var dict = null();
+        if (~ balances_cell.is_null()) {
+            dict = balances_cell.begin_parse().load_dict();
+        }
+        
+        int current_balance = 0;
+        if (dict~udict_get?(256, to)) {
+            current_balance = dict~udict_get?(256, to);
+        }
+        
+        current_balance = current_balance + amount;
+        total_supply = total_supply + amount;
+        
+        dict~udict_set?(256, to, current_balance);
+        cell new_dict = dict.end_dict().end_cell();
+        
+        set_data(begin_cell()
+            .store_slice(owner)
+            .store_ref(new_dict)
+            .store_coins(total_supply)
+            .end_cell()
+        );
+    }
+    
+    if (op == op_transfer()) {
+        int to = in_msg_body~load_msg_addr();
+        int amount = in_msg_body~load_coins();
+        
+        var dict = null();
+        if (~ balances_cell.is_null()) {
+            dict = balances_cell.begin_parse().load_dict();
+        }
+        
+        int sender_balance = 0;
+        if (dict~udict_get?(256, sender)) {
+            sender_balance = dict~udict_get?(256, sender);
+        }
+        
+        throw_unless(402, sender_balance >= amount);
+        
+        sender_balance = sender_balance - amount;
+        dict~udict_set?(256, sender, sender_balance);
+        
+        int to_balance = 0;
+        if (dict~udict_get?(256, to)) {
+            to_balance = dict~udict_get?(256, to);
+        }
+        
+        to_balance = to_balance + amount;
+        dict~udict_set?(256, to, to_balance);
+        
+        cell new_dict = dict.end_dict().end_cell();
+        
+        set_data(begin_cell()
+            .store_slice(owner)
+            .store_ref(new_dict)
+            .store_coins(total_supply)
+            .end_cell()
+        );
+    }
+}
+
+
+
+

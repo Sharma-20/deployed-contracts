@@ -1,0 +1,10 @@
+{
+  "timestamp": "2025-11-12T13:33:06.249Z",
+  "network": "nile",
+  "contracts": {
+    "KalpRelayer": "41b362355471e50b3b0031ae5ed56e9569bee4bb9b",
+    "CounterERC2771": "41be0ccf311fb404ecfa74030c623d5c247fc59ec8",
+    "ERC20Facilitator": "412a9f38c03a6958ae9dc9a5f3836270c1baf50cbb",
+    "MyToken": "415f7501aea7b326b91d81caf91e04f3cfdfe76f9b"
+  }
+}
